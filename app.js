@@ -8,9 +8,15 @@ function el(tag,parent,text,cls){
  parent.append(e)
  return e
 }
+const mediaMap=new Map(Object.entries(window.MEDIA_URLS||{}))
+function setArt(img,url){
+ const remote=mediaMap.get(url)
+ img.onerror=remote?()=>{img.onerror=null;img.src=url}:null
+ img.src=remote||url
+}
 function art(parent,url,cls=''){
  const img=el('img',parent,null,cls)
- img.src=url;img.alt=''
+ setArt(img,url);img.alt=''
  return img
 }
 const time=n=>Math.floor(n/60)+':'+String(Math.floor(n%60)).padStart(2,'0')
@@ -40,7 +46,17 @@ function sync(){
 function select(song,list){
  if(current===song)return
  current=song;queue=list
- audio.src=song.audio
+ const remote=mediaMap.get(song.audio)
+ audio.onerror=()=>{
+  if(current!==song||!audio.error)return
+  if(remote&&audio.src===remote){
+   const pos=audio.currentTime
+   audio.src=song.audio
+   if(pos)audio.currentTime=pos
+   audio.play().catch(()=>{})
+  }else dock.querySelector('small').textContent='Audio unavailable'
+ }
+ audio.src=remote||song.audio
  dock.replaceChildren()
  row(dock,song,false,true);dock.hidden=false
  el('button',dock,'×','close').onclick=()=>{audio.pause();dock.hidden=true;current=null;audio.removeAttribute('src');audio.load();sync()}
@@ -60,7 +76,9 @@ async function play(song,list){
  }
  if(current===song&&!audio.paused)return audio.pause()
  select(song,list)
- try{await audio.play()}catch(e){if(e.name!=='AbortError')dock.querySelector('small').textContent='Audio unavailable'}
+ try{await audio.play()}catch(e){
+  if(current===song&&e.name!=='AbortError'&&!mediaMap.has(song.audio))dock.querySelector('small').textContent='Audio unavailable'
+ }
 }
 $('dialog button').onclick=()=>modal.close()
 modal.onclose=()=>$('dialog div').replaceChildren()
@@ -115,7 +133,9 @@ function upcoming(a){
  const section=$('#upcoming'),rail=$('#cards')
  const bg=el(a.video?'video':'img',section,null,'scene')
  if(a.video)Object.assign(bg,{muted:true,loop:true,playsInline:true,autoplay:!matchMedia('(prefers-reduced-motion:reduce)').matches,poster:a.background})
- bg.src=a.video||a.background;bg.alt=''
+ if(a.video)bg.src=a.video
+ else setArt(bg,a.background)
+ bg.alt=''
  $('#album').textContent=a.title
  for(const t of a.tracks){
   const card=el('article',rail);card.dataset.id=t.id
@@ -199,7 +219,7 @@ async function init(){
  }
  data??=await (await fetch('content.json')).json()
  const h=data.hero
- $('#portrait').src=h.image
+ setArt($('#portrait'),h.image)
  $('#role').textContent=h.role
  $('h1').textContent=h.name
  $('footer span').textContent='© '+new Date().getFullYear()+' '+h.name

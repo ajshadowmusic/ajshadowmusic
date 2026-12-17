@@ -34,7 +34,7 @@ async function notify({type,name,email,message}){
  if(env.AGENTMAIL_API_KEY&&env.AGENTMAIL_INBOX_ID){
   url='https://api.agentmail.to/v0/inboxes/'+encodeURIComponent(env.AGENTMAIL_INBOX_ID)+'/messages/send'
   headers.Authorization='Bearer '+env.AGENTMAIL_API_KEY
-  body={to:[env.OWNER_EMAIL],subject,text}
+  body={to:[env.OWNER_EMAIL],reply_to:[email],subject,text}
  }else if(env.BREVO_API_KEY&&env.BREVO_FROM){
   url='https://api.brevo.com/v3/smtp/email'
   headers['api-key']=env.BREVO_API_KEY
@@ -74,6 +74,7 @@ const server=createServer(async(req,res)=>{
    try{input=JSON.parse(Buffer.concat(chunks))}catch{return reply(400)}
    const [type,name,email,message]=['type','name','email','message'].map(k=>typeof input?.[k]==='string'?input[k].trim():'')
    if(!['Collab','Hire','Other'].includes(type)||!name||name.length>100||!message||message.length>4000||email.length>254||!/^\S+@[^@\s]+\.[^@\s]+$/.test(email)||email.split('@').length!==2)return reply(400)
+   if(!/^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9.-]+$/i.test(email))return reply(400)
    const id=randomUUID()
    await db.run(insert,[id,type,name,email,message])
    try{
