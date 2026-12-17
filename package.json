@@ -1,0 +1,1 @@
+{"name":"ajshadowmusic","version":"1.0.0","private":true,"engines":{"node":"22.x"},"scripts":{"build":"node build.mjs","start":"node server.mjs","test":"node --test test.mjs","dev":"node build.mjs && node server.mjs"},"dependencies":{"pg":"^8.16.3"}}

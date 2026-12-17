@@ -1,0 +1,132 @@
+{
+  "hero": {
+    "name": "AJ Shadow",
+    "role": "Electronic music producer",
+    "image": "media/hero.jpg",
+    "suggestions": [
+      "eclipse",
+      "tidal",
+      "dusk"
+    ]
+  },
+  "categories": [
+    {
+      "id": "house",
+      "name": "Progressive House"
+    },
+    {
+      "id": "bass",
+      "name": "Future Bass"
+    },
+    {
+      "id": "ambient",
+      "name": "Ambient"
+    }
+  ],
+  "songs": [
+    {
+      "id": "eclipse",
+      "title": "Eclipse",
+      "artist": "AJ Shadow",
+      "category": "house",
+      "popular": true,
+      "enabled": true,
+      "demo": true,
+      "cover": "media/0.jpg",
+      "audio": "media/0.wav",
+      "duration": 16
+    },
+    {
+      "id": "tidal",
+      "title": "Tidal Wave",
+      "artist": "AJ Shadow",
+      "category": "bass",
+      "popular": true,
+      "enabled": true,
+      "demo": true,
+      "cover": "media/1.jpg",
+      "audio": "media/1.wav",
+      "duration": 20
+    },
+    {
+      "id": "dusk",
+      "title": "Afterglow",
+      "artist": "AJ Shadow",
+      "category": "ambient",
+      "popular": false,
+      "enabled": true,
+      "demo": true,
+      "cover": "media/2.jpg",
+      "audio": "media/2.wav",
+      "duration": 24
+    },
+    {
+      "id": "wings",
+      "title": "Black Wings",
+      "artist": "AJ Shadow",
+      "category": "house",
+      "popular": true,
+      "enabled": true,
+      "demo": true,
+      "cover": "media/3.jpg",
+      "audio": "media/3.wav",
+      "duration": 18
+    }
+  ],
+  "activeAlbum": "orbit",
+  "albums": [
+    {
+      "id": "orbit",
+      "title": "Dark Orbit",
+      "background": "media/0.jpg",
+      "trailer": "",
+      "tracks": [
+        {
+          "id": "orbit-0",
+          "title": "First Light",
+          "cover": "media/0.jpg",
+          "description": "A slow pulse builds into a sunrise of layered synths."
+        },
+        {
+          "id": "orbit-1",
+          "title": "Undertow",
+          "cover": "media/1.jpg",
+          "description": "Deep bass swells under a distant, drifting melody."
+        },
+        {
+          "id": "orbit-2",
+          "title": "Violet Sky",
+          "cover": "media/2.jpg",
+          "description": "A quiet break in the clouds, carried by a single piano line."
+        },
+        {
+          "id": "orbit-3",
+          "title": "Into the Void",
+          "cover": "media/3.jpg",
+          "description": "The final descent into distorted drums and fading echoes."
+        }
+      ]
+    }
+  ],
+  "autoSwap": true,
+  "experience": [
+    {
+      "id": "production",
+      "title": "Original production",
+      "type": "Studio",
+      "image": "media/2.jpg"
+    },
+    {
+      "id": "collab",
+      "title": "Vocal collaborations",
+      "type": "Collaboration",
+      "image": "media/1.jpg"
+    },
+    {
+      "id": "sound",
+      "title": "Synth design",
+      "type": "Sound design",
+      "image": "media/3.jpg"
+    }
+  ]
+}
