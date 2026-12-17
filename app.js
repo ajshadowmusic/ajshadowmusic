@@ -129,7 +129,12 @@ function projects(data){
  $('#filters button').click()
 }
 function upcoming(a){
- if(!a){$('#upcoming').hidden=true;return}
+ if(!a){
+  $('#upcoming').hidden=true
+  document.querySelector('nav a[href="#upcoming"]').hidden=true
+  $('.scroll').hidden=true
+  return
+ }
  const section=$('#upcoming'),rail=$('#cards')
  const bg=el(a.video?'video':'img',section,null,'scene')
  if(a.video)Object.assign(bg,{muted:true,loop:true,playsInline:true,autoplay:!matchMedia('(prefers-reduced-motion:reduce)').matches,poster:a.background})
@@ -187,7 +192,7 @@ function experience(data){
  setInterval(()=>{if(auto&&!document.hidden&&!deck.matches(':hover'))move(1)},5500)
 }
 function nav(){
- const links=all('nav a'),pill=$('nav i')
+ const links=all('nav a').filter(a=>!a.hidden),pill=$('nav i')
  function update(){
   $('header').classList.toggle('shade',scrollY>45)
   let link=links.filter(a=>$(a.hash).getBoundingClientRect().top<innerHeight*.45).pop()||links[0]
@@ -202,6 +207,7 @@ function nav(){
 $('form').onsubmit=async e=>{
  e.preventDefault()
  const form=e.currentTarget,button=form.querySelector('button'),status=$('output')
+ if(draftPreview){status.textContent='Contact is disabled in preview.';return}
  button.disabled=true;status.textContent='Sending…'
  try{
   const res=await fetch(api+'/api/contact',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.fromEntries(new FormData(form))),signal:AbortSignal.timeout(65000)})
@@ -212,13 +218,43 @@ $('form').onsubmit=async e=>{
  }catch(err){status.textContent=err.constructor===Error&&err.message?err.message:'Could not confirm delivery. Your draft is still here.'}
  finally{button.disabled=false}
 }
+const draftPreview=window.parent!==window&&new URLSearchParams(location.search).has('studio-preview')
 async function init(){
  let data=window.PREVIEW
- if(!data&&api){
-  try{const r=await fetch(api+'/api/content',{signal:AbortSignal.timeout(1800)});if(r.ok)data=await r.json()}catch{}
+ if(draftPreview){
+  data=await new Promise(resolve=>{
+   function receive(e){
+    if(e.source!==parent||e.origin!==location.origin||!e.data?.draft)return
+    removeEventListener('message',receive)
+    resolve(e.data.draft)
+   }
+   addEventListener('message',receive)
+   parent.postMessage('preview-ready',location.origin)
+  })
+ }
+ if(!data&&(api||['127.0.0.1','localhost'].includes(location.hostname))){
+  const loading=setTimeout(()=>{
+   const msg=el(document.body,'div','Loading the latest releases...','studio-loading')
+   msg.setAttribute('role','status')
+   msg.style.cssText='position:fixed;inset:0;display:grid;place-items:center;background:#140907;z-index:100;color:white'
+  },450)
+  try{
+   const r=await fetch(api+'/api/content',{cache:'no-store',signal:AbortSignal.timeout(60000)})
+   if(r.ok){
+    data=await r.json()
+    try{localStorage.setItem('aj-public',JSON.stringify(data))}catch{}
+   }
+  }catch{}finally{clearTimeout(loading);$('.studio-loading')?.remove()}
+  if(!data)try{data=JSON.parse(localStorage.getItem('aj-public'))}catch{}
  }
  data??=await (await fetch('content.json')).json()
  const h=data.hero
+ document.title=h.name+' | '+h.role
+ $('.logo').ariaLabel=h.name+' home'
+ if(h.logo){
+  $('.logo').replaceChildren()
+  art($('.logo'),h.logo).style.cssText='display:block;max-width:78px;max-height:45px'
+ }
  setArt($('#portrait'),h.image)
  $('#role').textContent=h.role
  $('h1').textContent=h.name

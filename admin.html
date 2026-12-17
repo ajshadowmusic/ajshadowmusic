@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<title>AJ Shadow | Studio</title>
+<link rel="stylesheet" href="/admin.css">
+<script defer src="/config.js"></script><script defer src="/admin.js"></script>
+</head>
+<body>
+<div id="entry">
+ <div class="poster"><img src="/media/hero.jpg" alt=""><div class="word">AJ SHADOW</div></div>
+ <div class="login"><div>
+ <span class="mark">AJ<span>.</span></span>
+ <p class="eyebrow">ARTIST STUDIO</p><h1>Welcome back.</h1>
+ <p>Manage your releases, visuals and inquiries.</p>
+ <form id="login"><label>Admin key<input type="password" name="token" autocomplete="current-password" required></label>
+ <button class="primary">Sign in <span>&#8599;</span></button></form>
+ <p id="message" role="status"></p>
+ <button id="demo">Explore demo</button><p class="note">Try the controls with sample content. Demo changes stay in this tab.</p>
+ </div></div>
+</div>
+<div id="studio" hidden>
+ <aside>
+ <div class="brand"><span class="mark">AJ<span>.</span></span><b>Artist Studio</b></div>
+ <nav></nav>
+ <button id="editor" disabled>Website editor <small>Soon</small></button>
+ <div class="account"><div class="avatar">AJ</div><div><strong id="artist"></strong><small id="mode"></small></div></div>
+ <button id="logout">Sign out</button>
+ </aside>
+ <main>
+ <header><span id="crumb">Portfolio</span><div><button id="preview">Preview &#8599;</button><button id="publish" class="primary" disabled>Publish changes</button></div></header>
+ <div id="banner"></div>
+ <div id="view"></div>
+ </main>
+</div>
+<dialog id="edit"><form id="fields"></form></dialog>
+<dialog id="site"><div><b>Draft preview</b><button id="closeSite">Close &#215;</button></div><iframe title="Homepage draft" sandbox="allow-scripts allow-same-origin allow-popups"></iframe></dialog>
+<div id="toast" role="status" hidden></div>
+</body></html>

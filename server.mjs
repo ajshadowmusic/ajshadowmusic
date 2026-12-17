@@ -2,6 +2,7 @@ import {createServer} from 'node:http'
 import {readFile} from 'node:fs/promises'
 import {extname} from 'node:path'
 import {randomUUID} from 'node:crypto'
+import {studio} from './studio.mjs'
 const env=process.env
 const prod=!!env.RENDER||env.NODE_ENV==='production'
 const schema=`CREATE TABLE IF NOT EXISTS inquiries (
@@ -17,13 +18,13 @@ async function connect(){
   const pool=new Pool({connectionString:env.DATABASE_URL,connectionTimeoutMillis:8000})
   await pool.query(schema)
   await pool.query('CREATE TABLE IF NOT EXISTS portfolio (id TEXT PRIMARY KEY, content JSONB NOT NULL)')
-  return {run:(sql,args)=>pool.query(sql,args),content:async()=> (await pool.query("SELECT content FROM portfolio WHERE id='published'")).rows[0]?.content}
+  return {run:(sql,args)=>pool.query(sql,args),rows:async(sql,args)=>(await pool.query(sql,args)).rows,content:async()=> (await pool.query("SELECT content FROM portfolio WHERE id='published'")).rows[0]?.content}
  }
  if(!prod){
   const {DatabaseSync}=await import('node:sqlite')
   const local=new DatabaseSync(env.LOCAL_DB||'studio.sqlite')
   local.exec(schema)
-  return {run:(sql,args)=>local.prepare(sql.replace(/\$\d/g,'?')).run(...args)}
+  return {run:(sql,args)=>local.prepare(sql.replace(/\$\d/g,'?')).run(...args),rows:(sql,args)=>local.prepare(sql.replace(/\$\d/g,'?')).all(...args)}
  }
 }
 async function notify({type,name,email,message}){
@@ -52,14 +53,18 @@ const server=createServer(async(req,res)=>{
   const ok=origin&&origin===(env.FRONTEND_ORIGIN||(!prod?'http://'+req.headers.host:''))
   if(ok)res.setHeader('Access-Control-Allow-Origin',origin)
   res.setHeader('Vary','Origin')
-  res.setHeader('Access-Control-Allow-Headers','Content-Type')
+  res.setHeader('Access-Control-Allow-Headers','Content-Type, Authorization')
   res.setHeader('Access-Control-Allow-Methods','GET, POST, OPTIONS')
   if(req.method==='OPTIONS')return reply(ok?204:403)
   const path=req.url.split('?')[0]
+  if(path.startsWith('/api/admin/')){
+   if(origin&&!ok)return reply(403)
+   return await panel.admin(req,path,reply)
+  }
   if(path==='/health')return reply(200,{ok:true})
   if(path==='/api/content'&&req.method==='GET'){
-   const content=await db?.content?.()||JSON.parse(await readFile('content.json','utf8'))
-   return reply(200,{...content,songs:content.songs.filter(s=>s.enabled),albums:content.albums.filter(a=>a.id===content.activeAlbum)})
+   const content=await panel.content()
+   return reply(200,{...content,songs:content.songs.filter(s=>s.enabled),albums:content.albums.filter(a=>a.id===content.activeAlbum),experience:content.experience.filter(x=>x.enabled!==false)})
   }
   if(path==='/api/contact'&&req.method==='POST'){
    if(origin&&!ok)return reply(403)
@@ -84,7 +89,7 @@ const server=createServer(async(req,res)=>{
    return reply(201,{saved:true})
   }
   if(!prod&&req.method==='GET'&&/^\/(media\/)?[\w.-]*$/.test(path)){
-   const file=path==='/'?'/index.html':path
+   const file=path==='/'?'/index.html':path==='/admin'?'/admin.html':path
    const mime=types[extname(file)]
    if(mime){
     const data=await readFile('dist'+file)
@@ -95,5 +100,7 @@ const server=createServer(async(req,res)=>{
  }catch(e){reply(e.code==='ENOENT'?404:500)}
 })
 db=await connect()
+const panel=await studio(db)
+panel.cleanup().catch(()=>console.warn('Media cleanup deferred'))
 server.listen(Number(env.PORT||4173),prod?'0.0.0.0':'127.0.0.1',()=>console.log('AJ Shadow listening',server.address().port))
 export default server
