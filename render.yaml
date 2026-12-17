@@ -1,8 +1,7 @@
 services:
   - type: web
     name: ajshadowmusic
-    runtime: node
+    runtime: docker
     plan: free
-    buildCommand: npm install --omit=dev
-    startCommand: node server.mjs
+    dockerfilePath: ./Dockerfile
     healthCheckPath: /health

@@ -6,7 +6,7 @@ Artist homepage and contact API. Run with Node 22.17 or later in the 22.x series
 Run `npm run dev` and open http://127.0.0.1:4173. The local server uses SQLite. Run `npm run build` then `npm test` to check the selected release, audio files and in-memory contacts. No provider keys are required for tests. For PostgreSQL install dependencies with `npm install`.
 
 ## Deployment
-Import this repo as ajshadowmusic on Vercel. The build publishes only dist. Use Render's Blueprint with render.yaml or a Node web service named ajshadowmusic, build with npm install --omit=dev and start with node server.mjs. Check /health. Supply values in the hosting dashboards. Never commit credentials.
+Vercel builds the frontend into dist. The ajshadowmusic Docker web service on Render builds the root Dockerfile from main. Its health endpoint is https://ajshadowmusic-6s1p.onrender.com/health. An OK response verifies the server is listening, even when the database and admin credentials are absent. Supply values in the hosting dashboards. Never commit credentials.
 
 | Where | Variable | Purpose |
 | --- | --- | --- |
